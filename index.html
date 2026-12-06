@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bellwatt · After-hours energy worksheet</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#f1f1e9;color:#182c35;font:16px/1.48 system-ui,sans-serif}main,header{max-width:1080px;margin:auto;padding:0 32px}header{padding-top:22px;padding-bottom:16px;border-bottom:2px solid #203a43;display:flex;justify-content:space-between;align-items:baseline}.brand{font-size:24px;font-weight:800;letter-spacing:-1.5px}.tag{font:13px ui-monospace,monospace;color:#45585c}h1,h2,p{margin:0}h1{font-size:clamp(34px,5vw,59px);line-height:1.04;letter-spacing:-.055em}h2{font-size:23px;letter-spacing:-.045em}main{padding-top:30px;padding-bottom:64px}.lead{color:#40545a;max-width:690px;margin-top:10px}.overview{display:grid;grid-template-columns:.88fr 1.4fr;border:1px solid #708082;margin:23px 0;background:#fafaf4}.result{background:#173943;color:#f5f5e9;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}.result small{color:#c3d9d5}.label{display:block;font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.055em;text-transform:uppercase}.range{font-weight:750;font-size:clamp(32px,5vw,54px);letter-spacing:-.07em;line-height:1.12;font-variant-numeric:tabular-nums}.unit{font:18px system-ui;letter-spacing:0}.plot{padding:20px 23px 12px}.plotbar{display:flex;align-items:center;justify-content:space-between;gap:8px}.seg{display:flex;border:1px solid #6e8283}.seg button{border:0;background:transparent;padding:5px 9px;font-size:13px}.seg button[aria-pressed=true]{background:#244d53;color:white}canvas{width:100%;height:162px;display:block;margin-top:8px}.caption{color:#496266;font-size:13px;min-height:38px}section{border-top:1px solid #859595;padding:19px 0}.planning{display:grid;grid-template-columns:1fr 1fr;gap:24px}.sub{font-size:14px;color:#495c60;margin:5px 0 12px}.choices{display:flex;flex-wrap:wrap;gap:7px}button{font:inherit;cursor:pointer;color:inherit}.pick,.reset{border:1px solid #889597;background:#fffef7;padding:6px 12px;border-radius:2px}.pick[aria-pressed=true]{border:2px solid #1a6063;padding:5px 11px;background:#dcebe3;font-weight:680}label{font-size:14px;font-weight:650}.readout{font-variant-numeric:tabular-nums;font-weight:650}input,textarea{font:15px ui-monospace,monospace;color:#192e37;background:#fffefa;border:1px solid #77898a;border-radius:2px;padding:7px;width:100%}input[type=range]{accent-color:#156869;padding:0;margin:9px 0;cursor:pointer}button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #b27200;outline-offset:2px}.detail{margin:2px 0;color:#253d43}.benchmark{color:#785719;font-weight:680}.editgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.pair{display:flex;gap:12px}.pair label{flex:1}textarea{height:110px;resize:vertical}.field{display:block;margin-bottom:12px}.field input,.field textarea,.pair input{margin-top:4px}summary{font-size:18px;font-weight:700;cursor:pointer}details p{margin:9px 0;max-width:81ch}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;border-bottom:1px solid #c1cccc;padding:5px 8px}th{background:#e7ebe4}#error{color:#842e18;font-weight:650}#error:not(:empty){border-left:4px solid #a8492f;padding:10px;margin:14px 0;background:#fff1df}.foot{font-size:13px;color:#506468;margin-top:12px}button:disabled,input:disabled{opacity:.55}#after{color:#0b5757;font-size:23px;letter-spacing:-.045em;font-weight:740}.sublabel{font-size:13px;margin-top:4px;color:#526262}
+@media(max-width:740px){main,header{padding-left:16px;padding-right:16px}.overview,.planning,.editgrid{grid-template-columns:1fr}.result{gap:12px}.plot{padding:15px}.planning{gap:17px}.plotbar{align-items:flex-start}.range{font-size:42px}.tag{font-size:11px}}
+</style><header><span class="brand">Bellwatt</span><span class="tag">OFFLINE METER WORKSHEET</span></header>
+<main><h1>Energy after the bell</h1><p class="lead">A meter records how much electricity a building used. When readings straddle closing time, several different load histories can fit the same totals.</p>
+<p id="error" role="alert"></p><div id="analysis"><div class="overview"><div class="result"><span class="label" id="windowLabel"></span><div><div class="range"><span id="bounds"></span> <span class="unit">kWh</span></div><small>Feasible energy in the selected window</small></div><div id="rangeNote"></div></div>
+<div class="plot"><div class="plotbar"><strong>Two possible load histories</strong><div class="seg" aria-label="Displayed load history"><button id="low" aria-pressed="true">Minimum</button><button id="high" aria-pressed="false">Maximum</button></div></div><canvas id="chart" role="img" aria-label="Power versus time for the selected feasible load history"></canvas><p class="caption" id="caption"></p></div></div>
+<section class="planning"><div><h2>Plan one more reading</h2><p class="sub">Compare the times you can visit. The recommendation minimizes the widest range that could remain, whatever the meter says.</p><div class="choices" id="choices"></div><p class="detail" id="pickNote"></p></div>
+<div><label for="meter">Try a meter value at <span id="picked"></span></label><input id="meter" type="range" min="0" max="1000" value="500" step="1"><p class="readout" id="value"></p><p class="sublabel">With this extra reading, the window would use</p><p id="after" aria-live="polite"></p></div></section>
+<details><summary>Inspect the two histories</summary><p>Each row is a possible constant load, not an observed measurement. Both columns reproduce every entered meter reading.</p><table><thead><tr><th>Interval</th><th>Minimum case</th><th>Maximum case</th></tr></thead><tbody id="history"></tbody></table></details></div>
+<section style="margin-top:20px"><h2>Meter inputs</h2><p class="sub">The starting values are a fictional school day. Replace them with cumulative import readings from one day. Nothing leaves this page.</p><div class="editgrid"><label class="field">Time, cumulative meter (kWh)<textarea id="reads" spellcheck="false"></textarea></label><div><div class="pair"><label>Window starts<input id="start" type="text" maxlength="5"></label><label>Window ends<input id="end" type="text" maxlength="5"></label></div><label class="field">Upper bound on total load (kW)<input id="cap" type="number" min=".001" step="any"></label></div></div>
+<label class="field">Possible visit times (optional, comma-separated, HH:MM)<input id="visits"></label><button class="reset" id="reset">Restore school example</button></section>
+<details><summary>Assumptions and calculation</summary><p>This worksheet assumes an accurate cumulative import meter, no reset or export, and power between zero and the stated cap. Use a defensible upper limit for the whole building. A typical load or an average bill is not an upper limit. The model does not identify appliances or prove waste.</p><p>For a gap with energy E, window length a hours, outside length b hours and cap P, window energy ranges from max(0, E − P × b) to min(E, P × a). Add the bounds across gaps. Constant loads inside and outside each window reach both limits.</p><p>A possible extra reading divides one gap in two. Bellwatt checks the endpoints and every bend of the resulting piecewise-linear uncertainty width to find its worst case. Times tied for best are equally informative.</p></details><p class="foot">Times use the same local clock; day-end may be entered as 24:00. Values are rounded for display.</p></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const sample={reads:'08:00, 800\n14:00, 860\n20:00, 950',start:'16:00',end:'20:00',cap:'30',visits:'15:00, 16:30, 18:00'};
+const fmt=x=>Number(x.toFixed(2)).toLocaleString('en-US',{maximumFractionDigits:2});
+const clock=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const rangeText=(a,b)=>Math.abs(a-b)<1e-8?fmt(a):fmt(a)+'–'+fmt(b);
+function minutes(s){const m=/^(\d{1,2}):([0-5]\d)$/.exec(s.trim());if(!m||+m[1]>24||(+m[1]===24&&+m[2]!==0))throw Error('Use clock times from 00:00 through 24:00.');return +m[1]*60+ +m[2];}
+function span(t,u,w,z){return Math.max(0,Math.min(u,z)-Math.max(t,w))/60;}
+function bound(E,A,B){return [Math.max(0,E-B),Math.min(E,A)];}
+function analyze(reads,w,z,P){let low=0,high=0;const hist=[];for(let i=1;i<reads.length;i++){const [t,v]=reads[i-1],[u,y]=reads[i];const E=y-v,h=(u-t)/60,a=span(t,u,w,z),b=h-a;
+ const [l,r]=bound(E,a*P,b*P);low+=l;high+=r;
+ const pts=[...new Set([t,u,w,z].filter(j=>j>=t&&j<=u))].sort((a,b)=>a-b);
+ for(let j=1;j<pts.length;j++){const from=pts[j-1],to=pts[j],inside=from>=w&&to<=z;hist.push({from,to,low:inside?l/a:(E-l)/b,high:inside?r/a:(E-r)/b});}}
+ return {low,high,hist};}
+function plan(reads,t,w,z,P,base){const i=reads.findIndex(([m])=>m>t);const [u,start]=reads[i-1],[v,end]=reads[i];const E=end-start;
+ const c1=(t-u)*P/60,c2=(v-t)*P/60,A=span(u,t,w,z)*P,B=c1-A,C=span(t,v,w,z)*P,D=c2-C;
+ const min=Math.max(0,E-c2),max=Math.min(E,c1),width=(x,a,b)=>{const [l,h]=bound(x,a,b);return h-l;};
+ const untargeted=base.high-base.low-width(E,A+C,B+D);
+ const knots=[min,max,A,B,E-C,E-D].filter(x=>min<=x&&x<=max);const worst=Math.max(...knots.map(x=>width(x,A,B)+width(E-x,C,D)+untargeted));
+ return {t,min:start+min,max:start+max,worst:Math.max(0,worst),idx:i};}
+function readForm(){const rows=$('reads').value.trim().split(/\n/).map((line,i)=>{const m=/^\s*(\d{1,2}:\d\d)\s*,\s*((?:\d+(?:\.\d*)?|\.\d+))\s*$/.exec(line);if(!m||!Number.isFinite(+m[2]))throw Error('Reading '+(i+1)+': enter a time, a comma, and a nonnegative kWh value.');return [minutes(m[1]),+m[2]];});if(rows.length<2)throw Error('Enter at least two meter readings.');
+ const P=Number($('cap').value),w=minutes($('start').value),z=minutes($('end').value);
+ if(!Number.isFinite(P)||P<=0)throw Error('Enter a positive upper bound for building load.');
+ for(let i=1;i<rows.length;i++){const [t,x]=rows[i-1],[u,y]=rows[i];if(u<=t)throw Error('Enter readings in increasing time order.');if(y<x)throw Error('The meter decreased. Use a single day without a reset or export.');if(y-x>(u-t)*P/60+1e-8)throw Error(clock(t)+'–'+clock(u)+' exceeds the load cap. Check the readings and cap.');}
+ if(w>=z||w<rows[0][0]||z>rows.at(-1)[0])throw Error('The full window must lie between the first and last readings.');
+ const times=[...new Set($('visits').value.split(',').map(s=>s.trim()).filter(Boolean).map(minutes))].sort((a,b)=>a-b);
+ if(times.some(t=>t<=rows[0][0]||t>=rows.at(-1)[0]||rows.some(([m])=>m===t)))throw Error('Visit times must be unmeasured times strictly between the first and last readings.');
+ return {rows,w,z,P,times};}
+let state,selected=null,mode='low';
+function draw(){if(!state)return;const {w,z,P,base,rows}=state;const canvas=$('chart'),width=canvas.clientWidth;if(!width)return;
+ const height=162,dpr=window.devicePixelRatio||1;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);const c=canvas.getContext('2d');c.scale(dpr,dpr);
+ const left=35,right=width-17,top=15,bottom=133,t0=rows[0][0],t1=rows.at(-1)[0],X=t=>left+(t-t0)/(t1-t0)*(right-left),Y=v=>bottom-(v/P)*(bottom-top);
+ c.fillStyle='#f8e8bf';c.fillRect(X(w),top,X(z)-X(w),bottom-top);
+ c.font='11px monospace';c.strokeStyle='#c7d3cf';c.fillStyle='#31494c';
+ for(const v of [0,P/2,P]){c.beginPath();c.moveTo(left,Y(v));c.lineTo(right,Y(v));c.stroke();c.textAlign='right';c.fillText(fmt(v),left-5,Y(v)+3);}
+ c.strokeStyle=mode==='low'?'#166458':'#984714';c.lineWidth=3;c.beginPath();base.hist.forEach((r,i)=>{if(i===0)c.moveTo(X(r.from),Y(r[mode]));else c.lineTo(X(r.from),Y(r[mode]));c.lineTo(X(r.to),Y(r[mode]));});c.stroke();
+ const labels=[...new Set([t0,t1,w,z])].sort((a,b)=>a-b);c.fillStyle='#31494c';let last=-100;
+ for(const t of labels){const x=X(t);if(x-last<41&&t!==t1)continue;c.textAlign=t===t1?'right':t===t0?'left':'center';c.fillText(clock(t),x,bottom+18);last=x;}
+ canvas.setAttribute('aria-label',mode+' feasible load in kilowatts; shaded interval '+clock(w)+' to '+clock(z)+'. A numeric table follows.');
+ $('caption').textContent='Power (kW). Shading marks '+clock(w)+'–'+clock(z)+'. This history uses '+fmt(base[mode])+' kWh in that interval.';}
+function slider(){if(!state||!state.plans.length)return;const {rows,w,z,P,plans}=state;const pick=plans.find(p=>p.t===selected);const v=pick.min+(pick.max-pick.min)*Number($('meter').value)/1000;
+ const copy=rows.slice();copy.splice(pick.idx,0,[pick.t,v]);const b=analyze(copy,w,z,P);
+ $('value').textContent=fmt(v)+' kWh on the cumulative meter';$('meter').setAttribute('aria-valuetext',fmt(v)+' kilowatt-hours');$('picked').textContent=clock(selected);
+ $('after').textContent=rangeText(b.low,b.high)+' kWh';}
+function update(){try{const f=readForm(),base=analyze(f.rows,f.w,f.z,f.P),plans=f.times.map(t=>plan(f.rows,t,f.w,f.z,f.P,base));const best=Math.min(...plans.map(p=>p.worst));
+ if(!f.times.includes(selected))selected=plans.find(p=>Math.abs(p.worst-best)<1e-8)?.t ?? null;
+ state={...f,base,plans};$('analysis').hidden=false;$('error').textContent='';
+ $('windowLabel').textContent=clock(f.w)+'–'+clock(f.z)+' / energy bounds';$('bounds').textContent=rangeText(base.low,base.high);
+ $('rangeNote').textContent=base.high-base.low<1e-8?'These readings determine the window total.':fmt(base.high-base.low)+' kWh separate the two possible totals.';
+ $('choices').replaceChildren(...plans.map(p=>{const btn=document.createElement('button');btn.className='pick';btn.textContent=clock(p.t);btn.setAttribute('aria-pressed',String(p.t===selected));btn.onclick=()=>{selected=p.t;update();$('choices').querySelector('[aria-pressed="true"]').focus();};return btn;}));
+ const current=plans.find(p=>p.t===selected);
+ $('meter').parentElement.hidden=!current;
+ const recommended=plans.filter(p=>Math.abs(p.worst-best)<1e-8).map(p=>clock(p.t)).join(', ');
+ $('pickNote').textContent=current?((Math.abs(current.worst-best)<1e-8?'Best available time. ':'Best available: '+recommended+'. ')+'At '+clock(selected)+', at most '+fmt(current.worst)+' kWh of uncertainty remains.'):'Add possible visit times below to compare them.';
+ $('history').replaceChildren(...base.hist.map(s=>{const tr=document.createElement('tr');for(const txt of [clock(s.from)+'–'+clock(s.to),fmt(s.low)+' kW',fmt(s.high)+' kW']){const td=document.createElement('td');td.textContent=txt;tr.append(td);}return tr;}));
+ $('meter').value=500;slider();draw();
+ }catch(e){state=null;$('analysis').hidden=true;$('error').textContent=e.message;}}
+function reset(){for(const [id,val] of Object.entries(sample))$(id).value=val;selected=null;mode='low';$('low').setAttribute('aria-pressed','true');$('high').setAttribute('aria-pressed','false');update();}
+for(const id of Object.keys(sample))$(id).addEventListener('input',()=>update());
+for(const m of ['low','high'])$(m).onclick=()=>{mode=m;for(const k of ['low','high'])$(k).setAttribute('aria-pressed',String(k===m));draw();};
+$('meter').oninput=slider;$('reset').onclick=reset;window.addEventListener('resize',draw);reset();
+</script></html>
